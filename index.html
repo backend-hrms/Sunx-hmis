@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUNX HMIS — Local Demo</title>
+<style>
+:root{--navy:#10243b;--blue:#1769aa;--cyan:#e8f4fb;--bg:#f4f7fb;--line:#e2e8f0;--text:#172b43;--muted:#6b7b8f;--green:#13845b;--red:#c23b45;--amber:#a86b12}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+header{height:64px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:.7px;font-size:18px}.brand span{color:#7dd3fc}.topright{display:flex;gap:12px;align-items:center}.pill{border:1px solid #496078;border-radius:20px;padding:5px 10px;font-size:12px}
+.layout{display:grid;grid-template-columns:225px 1fr;min-height:calc(100vh - 64px)}
+aside{background:#fff;border-right:1px solid var(--line);padding:16px 10px}.navlabel{font-size:10px;color:#8a98a9;font-weight:800;letter-spacing:1.2px;padding:12px 12px 6px}
+nav button{width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:8px;color:#43556b;cursor:pointer;font:inherit;margin:2px 0}
+nav button:hover,nav button.active{background:var(--cyan);color:var(--blue);font-weight:700}
+main{padding:26px;max-width:1500px;width:100%;margin:auto}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:var(--muted)}.btn{border:0;background:var(--blue);color:white;padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:650}.btn.secondary{background:white;color:var(--text);border:1px solid var(--line)}.btn.danger{background:var(--red)}.btn.small{padding:6px 9px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 2px 8px #17324d08}
+.metric{font-size:27px;font-weight:800;margin:7px 0}.metriclabel{color:var(--muted);font-size:12px}.panel h3{margin:0 0 12px;font-size:15px}
+.twocol{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.quick{display:flex;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:700;background:#f8fafc}td,th{padding:11px 9px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}.tablewrap{overflow:auto}
+.status{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#eef2f6;color:#536477}.status.green{background:#e7f7ef;color:var(--green)}.status.amber{background:#fff5df;color:var(--amber)}.status.red{background:#fdebed;color:var(--red)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.search{border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:220px;font:inherit}
+.empty{padding:30px;text-align:center;color:var(--muted)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:white}.field.full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#10243b80;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.show{display:flex}.dialog{background:white;border-radius:14px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.dialoghead h2{margin:0;font-size:19px}.x{border:0;background:#eef2f6;border-radius:50%;width:30px;height:30px;cursor:pointer}
+.notice{background:#fff8e8;border:1px solid #f0dcae;padding:12px 14px;border-radius:10px;color:#775216;font-size:12px;margin-bottom:16px}
+.login{max-width:420px;margin:9vh auto;background:white;padding:28px;border-radius:16px;border:1px solid var(--line)}.login h1{margin-bottom:6px}.login .field{margin:14px 0}
+footer{padding:18px 0;color:var(--muted);font-size:11px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px;overflow:auto}nav{display:flex;gap:4px;min-width:max-content}nav button{width:auto;padding:8px 10px}.navlabel{display:none}main{padding:17px}.cards{grid-template-columns:repeat(2,1fr)}.twocol{grid-template-columns:1fr}}
+@media(max-width:520px){header{padding:0 13px}.topright .pill{display:none}.cards{gap:8px}.card{padding:12px}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.heading{align-items:center}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SUNX <span>HMIS</span></div><div class="topright"><span class="pill">LOCAL DEMO · SAMPLE DATA</span><span id="userLabel">Demo Admin</span><button class="btn small secondary" onclick="logout()">Sign out</button></div></header>
+<div class="layout">
+<aside><div class="navlabel">WORKSPACE</div><nav id="nav">
+<button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+<div class="navlabel">PATIENT CARE</div>
+<button data-page="patients">♙ &nbsp; Patients</button><button data-page="opd">✚ &nbsp; OPD Visits</button><button data-page="ipd">▣ &nbsp; IPD & Beds</button><button data-page="emergency">⚕ &nbsp; Emergency</button><button data-page="clinical">♡ &nbsp; Clinical Records</button>
+<div class="navlabel">DIAGNOSTICS & SERVICES</div>
+<button data-page="lab">⌕ &nbsp; Laboratory</button><button data-page="radiology">▧ &nbsp; Radiology</button><button data-page="pharmacy">▤ &nbsp; Pharmacy</button><button data-page="billing">₹ &nbsp; Billing</button>
+<div class="navlabel">ADMINISTRATION</div>
+<button data-page="staff">♧ &nbsp; Staff & Roles</button><button data-page="reports">▥ &nbsp; Reports</button><button data-page="settings">⚙ &nbsp; Settings & Backup</button>
+</nav></aside>
+<main id="main"></main>
+</div>
+<div class="modal" id="modal"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">Add record</h2><button class="x" onclick="closeModal()">×</button></div><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save record</button></div></form></div></div>
+<script>
+const seed={
+patients:[
+{id:'SUN-1001',name:'Aarav Sharma',age:34,sex:'Male',phone:'9000000001',blood:'B+',created:'2026-12-04'},
+{id:'SUN-1002',name:'Priya Verma',age:28,sex:'Female',phone:'9000000002',blood:'O+',created:'2026-12-04'},
+{id:'SUN-1003',name:'Imran Khan',age:52,sex:'Male',phone:'9000000003',blood:'A+',created:'2026-12-03'}],
+opd:[{id:'OPD-2401',patient:'SUN-1001',department:'General Medicine',doctor:'Dr. Mehta',date:'2026-12-04',status:'In consultation'},{id:'OPD-2402',patient:'SUN-1002',department:'Gynaecology',doctor:'Dr. Rao',date:'2026-12-04',status:'Waiting'}],
+ipd:[{id:'IPD-8001',patient:'SUN-1003',ward:'Medicine',bed:'M-04',admit:'2026-12-03',status:'Admitted'}],
+emergency:[{id:'ER-3001',patient:'SUN-1002',triage:'Urgent',complaint:'Abdominal pain',date:'2026-12-04',status:'Under review'}],
+clinical:[{id:'CL-5001',patient:'SUN-1001',type:'Vitals',details:'BP 120/80 · Pulse 78 · Temp 98.4°F',date:'2026-12-04'}],
+lab:[{id:'LAB-7001',patient:'SUN-1001',test:'CBC',ordered:'2026-12-04',status:'Sample collected'},{id:'LAB-7002',patient:'SUN-1003',test:'Blood glucose',ordered:'2026-12-04',status:'Verified'}],
+radiology:[{id:'RAD-6001',patient:'SUN-1002',study:'Chest X-ray',ordered:'2026-12-04',status:'Report pending'}],
+pharmacy:[{id:'MED-001',name:'Paracetamol 500 mg',batch:'PCM26A',stock:420,expiry:'2027-10-31',price:2.5},{id:'MED-002',name:'ORS Sachet',batch:'ORS26B',stock:85,expiry:'2027-06-30',price:18}],
+billing:[{id:'INV-9001',patient:'SUN-1001',amount:650,kind:'OPD consultation',date:'2026-12-04',status:'Paid'},{id:'INV-9002',patient:'SUN-1003',amount:2400,kind:'IPD deposit',date:'2026-12-04',status:'Pending'}],
+staff:[{id:'ST-001',name:'Dr. Mehta',role:'Doctor',department:'Medicine',access:'OPD, Clinical'},{id:'ST-002',name:'Anita Das',role:'Nurse',department:'Medicine',access:'Vitals, IPD'},{id:'ST-003',name:'Ravi Kumar',role:'RA/MRD Staff',department:'MRD',access:'Case papers'}]
+};
+let db=JSON.parse(localStorage.getItem('sunx_demo_db')||'null')||seed;
+let page='dashboard', editing=null;
+const configs={
+patients:{title:'Patients',desc:'Patient master and registration',fields:[['name','Full name','text'],['age','Age','number'],['sex','Sex','select','Male,Female,Other'],['phone','Phone number','text'],['blood','Blood group','text']]},
+opd:{title:'OPD Visits',desc:'Outpatient registration and queue',fields:[['patient','Patient UHID','select','patients'],['department','Department','text'],['doctor','Doctor','text'],['date','Visit date','date'],['status','Status','select','Waiting,In consultation,Completed,Cancelled']]},
+ipd:{title:'IPD & Beds',desc:'Admissions, ward and bed allocation',fields:[['patient','Patient UHID','select','patients'],['ward','Ward','text'],['bed','Bed number','text'],['admit','Admission date','date'],['status','Status','select','Admitted,Discharged,Transferred']]},
+emergency:{title:'Emergency',desc:'Emergency registration and triage',fields:[['patient','Patient UHID','select','patients'],['triage','Triage category','select','Resuscitation,Emergency,Urgent,Less urgent,Non-urgent'],['complaint','Presenting complaint','text'],['date','Date','date'],['status','Status','select','Under review,Admitted,Discharged']]},
+clinical:{title:'Clinical Records',desc:'Clinical notes and observations (demo)',fields:[['patient','Patient UHID','select','patients'],['type','Record type','select','Vitals,Doctor note,Nursing note,Diagnosis,Prescription'],['details','Details','text'],['date','Date','date']]},
+lab:{title:'Laboratory',desc:'Lab orders, samples and result workflow',fields:[['patient','Patient UHID','select','patients'],['test','Test name','text'],['ordered','Order date','date'],['status','Status','select','Ordered,Sample collected,Processing,Verified,Cancelled']]},
+radiology:{title:'Radiology',desc:'Imaging orders and report tracking',fields:[['patient','Patient UHID','select','patients'],['study','Study','text'],['ordered','Order date','date'],['status','Status','select','Ordered,In progress,Report pending,Verified,Cancelled']]},
+pharmacy:{title:'Pharmacy',desc:'Medicine inventory and expiry tracking',fields:[['name','Medicine','text'],['batch','Batch number','text'],['stock','Quantity in stock','number'],['expiry','Expiry date','date'],['price','Unit price (₹)','number']]},
+billing:{title:'Billing',desc:'Invoices, receipts and payment status',fields:[['patient','Patient UHID','select','patients'],['amount','Amount (₹)','number'],['kind','Charge description','text'],['date','Invoice date','date'],['status','Status','select','Pending,Paid,Part-paid,Refunded']]},
+staff:{title:'Staff & Roles',desc:'Staff directory and demo role assignments',fields:[['name','Staff name','text'],['role','Role','select','Super Admin,Hospital Admin,Doctor,Nurse,Registration Clerk,RA/MRD Staff,Lab Technician,Radiology Technician,Pharmacist,Billing Clerk'],['department','Department','text'],['access','Demo access summary','text']]}
+};
+function save(){localStorage.setItem('sunx_demo_db',JSON.stringify(db))}
+function patientName(id){let p=db.patients.find(x=>x.id===id);return p?p.name+' ('+id+')':id||'—'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){document.querySelectorAll('nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='dashboard')return dashboard();if(page==='reports')return reports();if(page==='settings')return settings();return tablePage(page)}
+function heading(title,desc,action=''){return `<div class="heading"><div><h1>${title}</h1><div class="sub">${desc}</div></div>${action}</div>`}
+function dashboard(){let today='2026-12-04';document.getElementById('main').innerHTML=heading('Hospital overview','Operational snapshot · Demo environment')+
+`<div class="notice"><b>Demo data only.</b> This prototype stores records in this browser on this device. Do not enter real patient information.</div>
+<div class="cards">${[['Patients',db.patients.length,'Registered records'],['OPD today',db.opd.filter(x=>x.date===today).length,'Visits scheduled'],['Active IPD',db.ipd.filter(x=>x.status==='Admitted').length,'Current admissions'],['Pending bills',db.billing.filter(x=>x.status==='Pending').length,'Awaiting payment']].map(x=>`<div class="card"><div class="metriclabel">${x[0]}</div><div class="metric">${x[1]}</div><div class="metriclabel">${x[2]}</div></div>`).join('')}</div>
+<div class="twocol"><section class="panel"><h3>Recent OPD queue</h3>${miniTable('opd',['id','patient','department','status'])}</section><section class="panel"><h3>Quick actions</h3><div class="quick">${[['patients','Register patient'],['opd','New OPD visit'],['ipd','Admit patient'],['lab','Lab order'],['billing','Create invoice'],['staff','Add staff']].map(([p,t])=>`<button class="btn secondary" onclick="go('${p}')">${t}</button>`).join('')}</div><h3 style="margin-top:22px">System status</h3><p><span class="status green">● Local storage active</span></p><p><span class="status amber">● Demo authentication only</span></p><p><span class="status amber">● No server/database connection</span></p></section></div>
+<footer>SUNX HMIS · Prototype build · Sample records are fictional.</footer>`}
+function miniTable(key,cols){return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${db[key].slice(0,5).map(r=>`<tr>${cols.map(c=>`<td>${c==='patient'?esc(patientName(r[c])):esc(r[c])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="empty">No records</td></tr>`}</tbody></table></div>`}
+function tablePage(key){let c=configs[key],rows=db[key];document.getElementById('main').innerHTML=heading(c.title,c.desc,`<button class="btn" onclick="openForm('${key}')">＋ Add ${key==='patients'?'patient':'record'}</button>`)+
+`<div class="panel"><div class="toolbar"><input class="search" id="filter" placeholder="Search records…" oninput="filterRows()"><span class="sub">${rows.length} records</span></div><div class="tablewrap"><table><thead><tr>${Object.keys(rows[0]||{}).map(k=>`<th>${k.toUpperCase()}</th>`).join('')}<th>ACTIONS</th></tr></thead><tbody id="rows">${rowHtml(key,rows)}</tbody></table></div></div>`}
+function rowHtml(key,rows){if(!rows.length)return `<tr><td class="empty">No records yet</td></tr>`;return rows.map((r,i)=>`<tr>${Object.keys(r).map(k=>`<td>${k==='patient'?esc(patientName(r[k])):k==='status'?`<span class="status ${r[k]==='Paid'||r[k]==='Verified'||r[k]==='Completed'?'green':r[k]==='Pending'||r[k]==='Waiting'?'amber':''}">${esc(r[k])}</span>`:esc(r[k])}</td>`).join('')}<td><button class="btn small secondary" onclick="editRecord('${key}',${i})">Edit</button> <button class="btn small danger" onclick="deleteRecord('${key}',${i})">Delete</button></td></tr>`).join('')}
+function filterRows(){let q=document.getElementById('filter').value.toLowerCase();document.getElementById('rows').innerHTML=rowHtml(page,db[page].filter(r=>Object.values(r).join(' ').toLowerCase().includes(q)))}
+function openForm(key,idx=null){editing=idx===null?null:{key,idx};let c=configs[key],r=idx===null?{}:db[key][idx];document.getElementById('modalTitle').textContent=(idx===null?'Add ':'Edit ')+c.title+' record';document.getElementById('formFields').innerHTML=c.fields.map(([name,label,type,opts])=>{let value=r[name]??(type==='date'?'2026-12-04':'');let control=type==='select'?`<select name="${name}" required><option value="">Select…</option>${(opts==='patients'?db.patients.map(p=>p.id):opts.split(',')).map(o=>`<option ${value===o?'selected':''} value="${esc(o)}">${esc(opts==='patients'?patientName(o):o)}</option>`).join('')}</select>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${name==='age'||name==='stock'||name==='price'||name==='amount'?'min="0"':''} required>`;return `<div class="field"><label>${label}</label>${control}</div>`}).join('');document.getElementById('modal').classList.add('show');document.getElementById('recordForm').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries());c.fields.forEach(([n,,t])=>{if(t==='number')data[n]=Number(data[n])});if(key==='patients'&&idx===null)data.id='SUN-'+(1000+Date.now()%8999);else if(idx===null)data.id=key.slice(0,3).toUpperCase()+'-'+(1000+Date.now()%8999);else data.id=r.id;if(idx===null)db[key].unshift(data);else db[key][idx]=data;save();closeModal();render()}}
+function editRecord(k,i){openForm(k,i)}function deleteRecord(k,i){if(confirm('Delete this demo record?')){db[k].splice(i,1);save();render()}}function closeModal(){document.getElementById('modal').classList.remove('show')}
+function go(p){page=p;render()}document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)})
+function reports(){let paid=db.billing.filter(x=>x.status==='Paid').reduce((s,x)=>s+Number(x.amount),0);document.getElementById('main').innerHTML=heading('Reports & analytics','Live totals calculated from demo records')+`<div class="cards">${[['Total patients',db.patients.length],['OPD visits',db.opd.length],['IPD admissions',db.ipd.length],['Paid amount','₹'+paid.toLocaleString('en-IN')]].map(x=>`<div class="card"><div class="metriclabel">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('')}</div><div class="panel"><h3>Module counts</h3>${Object.keys(configs).map(k=>`<p>${configs[k].title}: <b>${db[k].length}</b></p>`).join('')}<button class="btn" onclick="exportCsv()">Export all records (CSV)</button></div>`}
+function exportCsv(){let lines=['MODULE,RECORD'];Object.keys(configs).forEach(k=>db[k].forEach(r=>lines.push('"'+k+'","'+JSON.stringify(r).replace(/"/g,'""')+'"')));let blob=new Blob([lines.join('\\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sunx-hmis-demo-export.csv';a.click();URL.revokeObjectURL(a.href)}
+function settings(){document.getElementById('main').innerHTML=heading('Settings & Backup','Local demo data management')+`<div class="notice">This demo uses browser localStorage, not PostgreSQL. Clearing browser data may remove records. Export regularly while testing.</div><div class="panel"><h3>Demo data</h3><div class="toolbar"><button class="btn" onclick="backup()">Download JSON backup</button><button class="btn secondary" onclick="document.getElementById('restoreFile').click()">Restore JSON backup</button><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(event)"><button class="btn danger" onclick="resetDemo()">Reset sample data</button></div><h3 style="margin-top:22px">Demo roles</h3><p>Super Admin · Hospital Admin · Doctor · Nurse · Registration Clerk · RA/MRD Staff · Lab Technician · Radiology Technician · Pharmacist · Billing Clerk</p><p class="sub">Role names are illustrative. This prototype does not enforce secure permissions.</p></div>`}
+function backup(){let a=document.createElement('a'),blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='sunx-hmis-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!configs.patients||!d.patients)throw Error();db=d;save();render();alert('Backup restored')}catch{alert('Invalid SUNX backup file')}};rd.readAsText(f)}
+function resetDemo(){if(confirm('Reset all records to original sample data?')){db=JSON.parse(JSON.stringify(seed));save();render()}}
+function logout(){alert('This is a local demo. There is no real account session to sign out of.')}
+if(!localStorage.getItem('sunx_demo_db'))save();render();
+</script>
+</body></html>
